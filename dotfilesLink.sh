@@ -19,4 +19,5 @@ ln -snf ~/dotfiles/.ssh/config ~/.ssh/config
 ln -snf ~/dotfiles/.gdbinit ~/.gdbinit
 ln -snf ~/dotfiles/.railsrc ~/.railsrc
 ln -snf ~/dotfiles/.hyper.js ~/.hyper.js
+mkdir -p ~/.hyper_plugins/local; ln -snf ~/dotfiles/.hyper_plugins/local/shift-enter-newline ~/.hyper_plugins/local/shift-enter-newline
 chmod 0600 ~/.ssh/config
