@@ -9,3 +9,5 @@
 !agents/
 !keybindings.json
 !memory/
+!hooks/
+!hooks/*.sh
