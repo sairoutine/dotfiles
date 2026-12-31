@@ -11,6 +11,14 @@ if &compatible
 	set nocompatible
 endif
 
+" リーダーキーの設定 (プラグインのマッピングより前に設定する)
+let mapleader = "\<Space>"
+
+" このファイルの autocmd は vimrc グループに入れ、再読込で重複しないようにする
+augroup vimrc
+	autocmd!
+augroup END
+
 " プラグインが実際にインストールされるディレクトリ
 let s:dein_dir = expand('~/.vim/dein')
 " dein.vim 本体
@@ -62,7 +70,6 @@ set mouse=a                    " マウス機能
 set noswapfile                 " swpファイルを作らない
 " fileencodings の指定が聞かなくなるので削除
 "set binary noeol               " 勝手にファイル末尾に改行をつけない
-set autochdir                  " 自動的にカレントディレクトリを移動する
 set incsearch                  " incremental search を有効
 set backspace=indent,eol,start " BackSpaceを有効にする
 set laststatus=2               " ステータスバーを表示
@@ -114,9 +121,9 @@ vnoremap <S-l> 10<RIGHT>
 "カーソルのある行をハイライト
 set cursorline
 "カーソルハイライトはカレントウィンドウのみ
-autocmd WinEnter * setl cursorline
+autocmd vimrc WinEnter * setl cursorline
 "カレントウィンドウから離れたらカーソルハイライトを消す
-autocmd WinLeave * setl nocursorline
+autocmd vimrc WinLeave * setl nocursorline
 
 colorscheme CandyPaper
 hi LineNr ctermfg=7
@@ -135,22 +142,22 @@ nnoremap <C-]> g<C-]>
 " nnoremap <silent> <C-^> :setlocal number!<CR>
 
 " 拡張子で読み込みctagsを変更
-au BufNewFile,BufRead *.php set tags+=$HOME/php.tags
-au BufNewFile,BufRead *.js  set tags+=$HOME/js.tags
-au BufNewFile,BufRead *.pm  set tags+=$HOME/pl.tags
-au BufNewFile,BufRead *.rb  set tags+=$HOME/rb.tags
+autocmd vimrc BufNewFile,BufRead *.php set tags+=$HOME/php.tags
+autocmd vimrc BufNewFile,BufRead *.js  set tags+=$HOME/js.tags
+autocmd vimrc BufNewFile,BufRead *.pm  set tags+=$HOME/pl.tags
+autocmd vimrc BufNewFile,BufRead *.rb  set tags+=$HOME/rb.tags
 
-au BufNewFile,BufRead *.ejs set filetype=html
-au BufNewFile,BufRead *.t   set filetype=perl
+autocmd vimrc BufNewFile,BufRead *.ejs set filetype=html
+autocmd vimrc BufNewFile,BufRead *.t   set filetype=perl
 
 " JSONファイル編集時にダブルクオーテーションを表示する
-autocmd Filetype json setl conceallevel=0
+autocmd vimrc Filetype json setl conceallevel=0
 
 " markdownファイル編集時にダブルクオーテーションを表示する
-autocmd Filetype markdown setl conceallevel=0
+autocmd vimrc Filetype markdown setl conceallevel=0
 
 " C#ファイルは、Unityのデフォルトに従ってスペースでインデントする
-autocmd Filetype cs setl expandtab
+autocmd vimrc Filetype cs setl expandtab
 
 " Dynamic SQL completionの無効
 let g:omni_sql_no_default_maps = 1
@@ -184,9 +191,6 @@ nnoremap <C-d> :q<CR>
 " insertモードから抜ける
 inoremap <silent> <C-d> <ESC>
 
-" リーダーキーの設定
-let mapleader = '<Space>'
-
 " 表示行単位で上下移動するように
 nnoremap j gj
 nnoremap k gk
@@ -209,21 +213,19 @@ nnoremap sH <C-w>H
 nnoremap sw <C-w>w
 
 " Ctrl + G で git status を開く
-nnoremap <silent> <C-g> :Gstatus<CR><C-w>T
+nnoremap <silent> <C-g> :tab Git<CR>
 " 新しいタブでタグジャンプ(ctags)
 "map <C-\> :tab split<CR>:exec("tag ".expand("<cword>"))<CR>
 " 現在のタブでタグジャンプ(ctags)
 map \ :exec("tag ".expand("<cword>"))<CR>
-autocmd BufNewFile,BufRead *.go map \ <C-]>
+" Go は vim-go の <C-]> (:GoDef) に渡すため再帰マップにする
+autocmd vimrc FileType go nmap <buffer> \ <C-]>
 
 " 以下 gtags 設定
 " このファイルの関数一覧
 " map <C-h> :Gtags -f %<CR>
 " カーソル以下の定義元／定義先を探す
-au BufNewFile,BufRead *.cpp map \ :GtagsCursor<CR>
-au BufNewFile,BufRead *.hpp map \ :GtagsCursor<CR>
-au BufNewFile,BufRead *.h map \ :GtagsCursor<CR>
-au BufNewFile,BufRead *.c map \ :GtagsCursor<CR>
+autocmd vimrc FileType c,cpp nnoremap <buffer> \ :GtagsCursor<CR>
 " 前へ／次へ
 map m <C-i>
 map , <C-o>
@@ -265,7 +267,7 @@ let NERDTreeShowHidden = 1
 nnoremap <f2> :NERDTreeToggle<CR>
 
 " NERDTreeで最後に残ったウィンドウがNERDTREEのみのときはvimを閉じる
-autocmd bufenter * if (winnr("$") == 1 && exists("b:NERDTreeType") && b:NERDTreeType == "primary") | q | endif
+autocmd vimrc BufEnter * if winnr("$") == 1 && exists("b:NERDTree") && b:NERDTree.isTabTree() | q | endif
 
 " NERDTree の幅
 let g:NERDTreeWinSize=30
@@ -302,6 +304,14 @@ let g:go_doc_keywordprg_enabled = 0
 let g:go_def_mode = 'gopls'
 let g:go_info_mode = 'gopls'
 
+" 保存時に gopls で整形と import 整理を行う
+let g:go_fmt_autosave = 1
+let g:go_imports_autosave = 1
+let g:go_imports_mode = 'gopls'
+
+" v1.29 は golangci-lint v2 のフラグに追従していないため、lint は CLI (make lint) で行う
+let g:go_metalinter_autosave = 0
+
 "---------------------------
 " NeoSnippet
 " --------------------------
@@ -331,9 +341,9 @@ nmap f <Plug>(easymotion-s2)
 xmap f <Plug>(easymotion-s2)
 omap z <Plug>(easymotion-s2)
 
-" Word Jump
-nmap s <Plug>(easymotion-bd-w)
-xmap s <Plug>(easymotion-bd-w)
+" Word Jump (s はウィンドウ移動に使うため <Space>w に割り当てる)
+nmap <Space>w <Plug>(easymotion-bd-w)
+xmap <Space>w <Plug>(easymotion-bd-w)
 
 " Turn on case sensitive feature
 let g:EasyMotion_smartcase = 1
@@ -430,7 +440,7 @@ xmap ga <Plug>(EasyAlign)
 " vim-vue
 " ========================================
 " ファイルの先頭からパースしてハイライトを行う設定を追記する
-autocmd FileType vue syntax sync fromstart
+autocmd vimrc FileType vue syntax sync fromstart
 
 
 " ========================================
@@ -497,11 +507,12 @@ function! ReadJSFile() abort
   endif
   execute ':tabe ' . s:fullName
 endfunction
-autocmd FileType javascript nmap <C-g>  :call ReadJSFile()<CR>
+autocmd vimrc FileType javascript nnoremap <buffer> <C-g> :call ReadJSFile()<CR>
 
 " ファイルを開いた時に前回のカーソル位置に移動
 
 augroup vimrcEx
+  autocmd!
   au BufRead * if line("'\"") > 0 && line("'\"") <= line("$") |
   \ exe "normal g`\"" | endif
 augroup END

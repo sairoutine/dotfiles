@@ -4,7 +4,6 @@ bindkey -e
 # export
 ###############################################
 
-export TERM=xterm-256color
 export EDITOR=nvim        # エディタをvimに設定
 # 文字コードをUTF-8に設定
 export LC_CTYPE=ja_JP.UTF-8
@@ -15,7 +14,7 @@ export KCODE=u           # KCODEにUTF-8を設定
 export HISTFILE=${HOME}/.zsh_history
 
 # メモリに保存される履歴の件数
-export HISTSIZE=1000
+export HISTSIZE=100000
 
 # 履歴ファイルに保存される履歴の件数
 export SAVEHIST=100000
@@ -171,6 +170,11 @@ compinit
 zstyle ':completion:*default' menu select=2
 zstyle ':completion:*' matcher-list 'm:{a-z}={A-Z}'
 
+# kubectl / helm / gcloud の補完 (compinit の後に読む)
+command -v kubectl >/dev/null && source <(kubectl completion zsh)
+command -v helm >/dev/null && source <(helm completion zsh)
+[ -f /opt/homebrew/share/google-cloud-sdk/completion.zsh.inc ] && source /opt/homebrew/share/google-cloud-sdk/completion.zsh.inc
+
 # PROMPT変数内で変数参照する
 setopt prompt_subst
 
@@ -203,6 +207,12 @@ function chpwd() { ls }
 
 # 重複を記録しない
 setopt hist_ignore_dups
+
+# 先頭がスペースのコマンドは記録しない
+setopt hist_ignore_space
+
+# 余分な空白を詰めて記録する
+setopt hist_reduce_blanks
 
 # 開始と終了を記録
 setopt EXTENDED_HISTORY

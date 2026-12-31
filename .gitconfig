@@ -7,9 +7,11 @@
 	rebase = true
 [merge]
 	ff = false
-	tool = vimdiff
+	tool = nvimdiff
+	conflictStyle = zdiff3
 [diff]
-	tool = vimdiff
+	tool = nvimdiff
+	algorithm = histogram
 [difftool]
 	prompt = false
 [mergetool]
@@ -17,11 +19,21 @@
 [color]
 	ui = true
 [core]
-	editor = vim
+	editor = nvim
 	quotepath = false
-	preloadindex = true
-	fscache = true
 	ignorecase = false
+	excludesFile = ~/.gitignore_global
+[init]
+	defaultBranch = main
+[fetch]
+	prune = true
+[rebase]
+	autoStash = true
+	updateRefs = true
+[rerere]
+	enabled = true
+[branch]
+	sort = -committerdate
 [alias]
 	co = checkout
 	st = status
@@ -33,11 +45,13 @@
 	ad = add
 	ph = push
 	cam = commit --amend
-	pushh = push origin HEAD:master
+	# origin のデフォルトブランチ名 (main / master など)
+	default-branch = !git symbolic-ref --short refs/remotes/origin/HEAD | sed 's@^origin/@@'
+	pushh = !git push origin HEAD:$(git default-branch)
 	log-graph = log --graph --date=short --pretty=format:'%Cgreen%h %cd %Cblue%cn %Creset%s'
 	log-all = log --graph --all --color --pretty='%x09%h %cn%x09%s %Cred%d%Creset'
 	# diff関連
-	dm = diff master           # masterとのdiff
+	dm = !git diff $(git default-branch)  # デフォルトブランチとのdiff
 	dw = diff --color-words    # 単語単位でいろつけてdiff
 	dc = diff --cached         # addされているものとのdiff
 	ds = diff --staged         # 同上(1.6.1移行)
@@ -47,9 +61,10 @@
 	d4 = diff HEAD~~~~         # HEADから4つ前とdiff
 	d5 = diff HEAD~~~~~        # HEADから5つ前とdiff
 	d10 = diff HEAD~~~~~~~~~~  # HEADから10前とdiff
-	delete-merged-branches = !git branch --merged | grep -v \\* | xargs -I % git branch -d %
-	delete-merged-branches-remote = !git branch -a --merged | grep -v master | grep remotes/origin| sed -e 's% *remotes/origin/%%' | xargs -I% git push origin :%
-	showpr = !"f() { git log --merges --oneline --reverse --ancestry-path $1...master | grep 'Merge pull request #' | head -n 1; }; f"
+	# main / master / prod / develop / release/* と現在のブランチは消さない
+	delete-merged-branches = !git branch --merged | grep -vE '^[*+] |^  (main|master|prod|develop)$|^  release/' | xargs -I % git branch -d %
+	delete-merged-branches-remote = !git branch -r --merged | grep -vE ' -> |/(main|master|prod|develop)$|/release/' | grep '^  origin/' | sed -e 's%^  origin/%%' | xargs -I% git push origin :%
+	showpr = !"f() { git log --merges --oneline --reverse --ancestry-path $1...$(git default-branch) | grep 'Merge pull request #' | head -n 1; }; f"
 [include]
 	path = ~/.gitconfig.local
 [url "https://"]

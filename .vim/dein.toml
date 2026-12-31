@@ -4,13 +4,13 @@ repo = 'Shougo/dein.vim'
 repo = 'Shougo/vimproc.vim'
 build = 'make'
 [[plugins]]
-repo = 'scrooloose/nerdtree'
+repo = 'preservim/nerdtree'
 #[[plugins]]
 #repo = 'Townk/vim-autoclose'
 [[plugins]]
 repo = 'thinca/vim-quickrun'
 [[plugins]]
-repo = 'scrooloose/syntastic'
+repo = 'vim-syntastic/syntastic'
 [[plugins]]
 repo = 'Shougo/neosnippet' # 関数補完
 [[plugins]]
@@ -28,7 +28,7 @@ if = '!has("nvim") && has("python3")'
 [[plugins]]
 repo = 'itchyny/lightline.vim'
 [[plugins]]
-repo = 'Lokaltog/vim-easymotion'
+repo = 'easymotion/vim-easymotion'
 [[plugins]]
 repo = 'tpope/vim-fugitive'
 [[plugins]]
@@ -39,14 +39,13 @@ repo = 'Shougo/neomru.vim'
 repo = 'tpope/vim-surround'
 [[plugins]]
 repo = 'editorconfig/editorconfig-vim'
+if = '!has("nvim")' # nvim 0.9 以降は組み込み
 [[plugins]]
 repo = 'heavenshell/vim-jsdoc'
 [[plugins]]
 repo = 'AndrewRadev/switch.vim'
 [[plugins]]
 repo = 'terryma/vim-expand-region'
-[[plugins]]
-repo = 'ConradIrwin/vim-bracketed-paste'
 [[plugins]]
 repo = 'othree/eregex.vim'
 [[plugins]]
